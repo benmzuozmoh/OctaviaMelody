@@ -1,0 +1,20 @@
+{
+  "name": "Octavia Melody AI",
+  "short_name": "Octavia",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#ff3b30",
+  "icons": [
+    {
+      "src": "https://files.catbox.moe/4y8ndk.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://files.catbox.moe/4y8ndk.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

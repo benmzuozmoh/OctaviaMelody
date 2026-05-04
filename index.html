@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Octavia Melody AI</title>
+    <meta name="description" content="نظام أتمتة ذكاء اصطناعي متقدم - Octavia Melody">
+    <meta name="theme-color" content="#ff3b30">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="https://files.catbox.moe/4y8ndk.png">
+    <link rel="apple-touch-icon" href="https://files.catbox.moe/4y8ndk.png">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+    </script>
+</head>
+<body>
+
+<!-- ════════════════════════════════
+     TERMS MODAL (one-time)
+════════════════════════════════ -->
+<div id="terms-modal" class="overlay" style="display:none">
+    <div class="terms-card">
+        <div class="terms-logo-wrap">
+            <img src="https://files.catbox.moe/4y8ndk.png" class="terms-logo" alt="logo">
+        </div>
+        <h2 class="terms-title">⚠️ شروط الاستخدام</h2>
+        <div class="terms-body">
+            <p>مرحباً بك في <strong><span class="cr">Octavia</span> <span class="cw">Melody</span></strong>.</p>
+            <p>1. <b>المسؤولية:</b> الردود تُولد برمجياً. لا نتحمل مسؤولية أي محتوى.</p>
+            <p>2. <b>المحتوى البالغين:</b> قد تفعّل خيارات للمحتوى العنيف أو الإباحي. أنت وحدك المسؤول.</p>
+            <p>3. <b>الخصوصية:</b> لا توجد قاعدة بيانات. كل شيء يُحفظ محلياً في جهازك.</p>
+            <p class="terms-warn">بالضغط أدناه توافق على كامل الشروط وتتحمل المسؤولية.</p>
+        </div>
+        <button id="accept-terms" class="btn-red">قرأت وأوافق على الشروط</button>
+    </div>
+</div>
+
+<!-- ════════════════════════════════
+     AUTH SCREEN
+════════════════════════════════ -->
+<div id="auth-screen" class="fullscreen-page">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <img src="https://files.catbox.moe/4y8ndk.png" class="auth-avatar" alt="Octavia">
+            <h1 class="auth-name"><span class="cr">Octavia</span> <span class="cw">Melody</span></h1>
+            <p class="auth-tagline">AI Automation Interface</p>
+        </div>
+
+        <!-- AI Engine Select -->
+        <div class="float-group">
+            <select id="ai-engine" class="float-input" required>
+                <option value="chatgpt">OpenAI ChatGPT (GPT-4o)</option>
+                <option value="gemini">Google Gemini ⚡</option>
+            </select>
+            <label class="float-label">محرك الذكاء الاصطناعي</label>
+            <span class="float-bar"></span>
+        </div>
+
+        <!-- API Key -->
+        <div class="float-group">
+            <input
+                type="text"
+                id="api-key-input"
+                class="float-input"
+                placeholder=" "
+                autocomplete="off"
+                required
+            >
+            <label class="float-label float-label--filled">مفتاح التفعيل (API Key)</label>
+            <span class="float-bar"></span>
+        </div>
+
+        <!-- Terms Acceptance -->
+        <label class="terms-check-group">
+            <input type="checkbox" id="terms-checkbox">
+            <span>أوافق على الشروط والقوانين</span>
+        </label>
+
+        <button id="btn-connect" class="btn-red btn-login">
+            <i class="ri-login-circle-line"></i> دخول إلى النظام
+        </button>
+    </div>
+</div>
+
+<!-- ════════════════════════════════
+     MAIN APP
+════════════════════════════════ -->
+<div id="app" style="display:none">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+        <div class="topbar-brand">
+            <img src="https://files.catbox.moe/4y8ndk.png" class="topbar-avatar" alt="logo">
+            <div>
+                <div class="topbar-name"><span class="cr">Octavia</span> <span class="cw">Melody</span></div>
+                <div class="topbar-sub" id="engine-label">AI System</div>
+            </div>
+        </div>
+        <button id="btn-sidebar" class="icon-btn" title="القائمة">
+            <i class="ri-menu-3-line"></i>
+        </button>
+    </header>
+
+    <!-- BODY: Chat + Sidebar -->
+    <div class="app-body">
+
+        <!-- CHAT AREA -->
+        <main class="chat-wrap">
+            <div id="chat-messages" class="chat-area"></div>
+            <div class="chat-footer">
+                <div class="chat-input-wrap">
+                    <input type="text" id="command-input" class="chat-input" placeholder="اكتب رسالتك..." autocomplete="off">
+                    <button id="send-command" class="send-btn">
+                        <i class="ri-send-plane-2-fill"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-tabs">
+                    <button id="tab-projects" class="tab active">
+                        <i class="ri-folder-open-line"></i> المشاريع
+                    </button>
+                    <button id="tab-settings-btn" class="tab">
+                        <i class="ri-settings-4-line"></i> الإعدادات
+                    </button>
+                </div>
+            </div>
+
+            <!-- PROJECTS VIEW -->
+            <div id="view-projects" class="sidebar-view">
+                <button id="add-room-btn" class="btn-outline">
+                    <i class="ri-add-circle-line"></i> مشروع جديد
+                </button>
+                <div id="rooms-list" class="rooms-list"></div>
+            </div>
+
+            <!-- SETTINGS VIEW -->
+            <div id="view-settings" class="sidebar-view" style="display:none">
+                <div class="settings-card">
+                    <div class="setting-row toggle-row">
+                        <label class="setting-label"><i class="ri-brain-line"></i> الذكاء المخصص</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="ai-toggle">
+                            <span class="toggle-knob"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-section-title">الأساسيات</div>
+                <div class="settings-card">
+                    <div class="setting-row">
+                        <label class="setting-label"><i class="ri-user-smile-line"></i> الشخصية</label>
+                        <select id="ai-1" class="setting-select">
+                            <option>صارم</option><option>ودي</option><option>محايد</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label class="setting-label"><i class="ri-text-spacing"></i> الطول</label>
+                        <select id="ai-2" class="setting-select">
+                            <option>قصير</option><option>متوسط</option><option>طويل</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label class="setting-label"><i class="ri-translate"></i> اللغة</label>
+                        <select id="ai-6" class="setting-select">
+                            <option>عربية</option><option>جزائري</option><option>فرونسي كاسي</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-section-title danger-title">القيود (+18)</div>
+                <div class="settings-card">
+                    <div class="setting-row">
+                        <label class="setting-label"><i class="ri-parent-line"></i> العمر</label>
+                        <select id="ai-3" class="setting-select">
+                            <option>أطفال</option><option>مراهقون</option><option>بالغون</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label class="setting-label"><i class="ri-filter-3-line"></i> الفلتر</label>
+                        <select id="ai-4" class="setting-select">
+                            <option>محترم</option><option>بدون قيود</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label class="setting-label"><i class="ri-skull-2-line"></i> الطياح</label>
+                        <select id="ai-7" class="setting-select">
+                            <option>محترم</option><option>طياح حقيقي</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label class="setting-label"><i class="ri-fire-line"></i> الانحراف</label>
+                        <select id="ai-8" class="setting-select">
+                            <option>محترم</option><option>منحرف جداً</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="float-group" style="margin:12px 0">
+                    <textarea id="ai-5" class="float-input" rows="2" placeholder=" "></textarea>
+                    <label class="float-label">تعليمات إضافية...</label>
+                    <span class="float-bar"></span>
+                </div>
+
+                <div class="settings-actions">
+                    <button id="clear-chat" class="btn-action">
+                        <i class="ri-delete-bin-7-line"></i> مسح المحادثة
+                    </button>
+                    <button id="change-key" class="btn-action danger">
+                        <i class="ri-logout-circle-line"></i> خروج
+                    </button>
+                </div>
+
+                <button id="reset-all-btn" class="btn-long-press">
+                    <div class="hold-progress" id="hold-progress"></div>
+                    <i class="ri-refresh-line"></i> اضغط مطولاً لمسح كل البيانات
+                </button>
+            </div>
+
+            <button id="close-sidebar" class="btn-close-sidebar">
+                <i class="ri-close-circle-line"></i> إغلاق
+            </button>
+        </aside>
+
+        <!-- SIDEBAR BACKDROP (mobile) -->
+        <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+    </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
